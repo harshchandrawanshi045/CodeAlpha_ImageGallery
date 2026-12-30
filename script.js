@@ -97,7 +97,7 @@ function renderFilters() {
 }
 
 function renderGrid() {
-  visible = images.filter(i => matches(i, filter) && (i.title + ' ' + i.cat).toLowerCase().includes(query));
+  visible = images.filter(i => matches(i, filter) && (i.title + ' ' + i.cat + ' ' + (i.by || '')).toLowerCase().includes(query));
   grid.innerHTML = '';
   visible.forEach((img, idx) => {
     const f = el('figure', 'card');
@@ -108,7 +108,7 @@ function renderGrid() {
     const cap = el('figcaption'); cap.append(el('b', '', img.title), el('span', '', img.by ? img.cat + ' \u00b7 ' + img.by : img.cat));
     const heart = el('button', 'tag' + (favs.has(img.key) ? ' on' : ''));
     heart.dataset.key = img.key; heart.innerHTML = icon(HEART);
-    heart.setAttribute('aria-label', 'Favourite ' + img.title);
+    heart.setAttribute('aria-label', 'Favorite ' + img.title);
     heart.onclick = e => { e.stopPropagation(); toggleFav(img.key); };
     const dlb = el('button', 'tag dl'); dlb.innerHTML = icon('M12 3v12m0 0-4-4m4 4 4-4M4 21h16');
     dlb.setAttribute('aria-label', 'Download ' + img.title);
@@ -121,11 +121,11 @@ function renderGrid() {
       f.append(rm);
     }
     f.onclick = () => openBox(idx);
-    f.onkeydown = e => { if (e.key === 'Enter') openBox(idx); };
+    f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBox(idx); } };
     grid.append(f);
   });
   $('empty').hidden = visible.length > 0;
-  $('count').textContent = `${images.length} images \u00b7 ${favs.size} favourite${favs.size === 1 ? '' : 's'}`;
+  $('count').textContent = `${images.length} images \u00b7 ${favs.size} favorite${favs.size === 1 ? '' : 's'}`;
 }
 
 function toggleFav(key) {
@@ -134,7 +134,7 @@ function toggleFav(key) {
   document.querySelectorAll('.tag[data-key]').forEach(t => { if (t.dataset.key === key) t.classList.toggle('on', favs.has(key)); });
   if (lightbox.classList.contains('open')) { paintFav(); dirty = true; }
   else if (filter === 'Favorites') renderGrid();
-  renderFilters(); $('count').textContent = `${images.length} images \u00b7 ${favs.size} favourite${favs.size === 1 ? '' : 's'}`;
+  renderFilters(); $('count').textContent = `${images.length} images \u00b7 ${favs.size} favorite${favs.size === 1 ? '' : 's'}`;
 }
 
 // ---------- download (saves the real file) ----------
